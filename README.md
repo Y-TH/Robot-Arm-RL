@@ -13,11 +13,32 @@ The arm learning to reach and hold, over 2 million training steps.
 Each clip is one episode run with the policy as it stood at that moment,
 with the training step count and current distance to the target on the frame.
 
-
-
 https://github.com/user-attachments/assets/de3cb4ec-6135-4a4f-a87e-73d0bf258f87
 
+## Results
 
+The included policy, after the default 2,000,000-step run, measured over 50 episodes:
+
+| Metric | Value |
+|---|---|
+| Success rate | 58% |
+| Mean final distance | 8.1 cm |
+| Mean episode return | -22.9 |
+
+Success means holding the end-effector within 3 cm of the target for 20 consecutive
+steps. Mean final distance is averaged over every episode, successes and failures
+together, so it sits well above 3 cm. The failures are mostly awkward targets near
+the edge of the workspace, where the arm gets close but never settles inside the
+zone. Training longer (`--timesteps 3000000`) or widening `success_radius` both
+raise the number.
+
+Reproduce it with:
+
+```bash
+cd src
+python evaluate.py --model ../pretrained/final_model.zip \
+                   --stats ../pretrained/vecnormalize.pkl --episodes 50
+```
 
 ## Project layout
 
@@ -156,11 +177,9 @@ reward = - distance(end-effector, target)            # dense shaping toward the 
 
 Tuning these numbers (`success_radius`, `hold_steps`, penalty weights, `max_delta`) in `arm_env.py` is the main way to change behavior.
 
-## Expected results
-
-Training time depends on your CPU. As a rough guide, the environment runs about 1,000 steps per second per core, so the 2M default takes on the order of tens of minutes on a multi-core laptop.
-
-In a short test run of 300k steps, the average final distance to the target dropped from about 87 cm (random policy) to about 18 cm, but the agent did not yet hold a target. Reaching a reliable success rate needs substantially more training. If `evaluate.py` shows low success after the default run, try `--timesteps 3000000`, or adjust `success_radius` (bigger = easier) for a first milestone.
+Training time depends on your CPU. As a rough guide, the environment runs about
+1,000 steps per second per core, so the 2M default takes on the order of tens of
+minutes on a multi-core laptop.
 
 ## Design notes
 

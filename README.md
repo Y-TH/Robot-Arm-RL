@@ -7,13 +7,26 @@ reachable target and **hold** it there, using PPO from Stable-Baselines3.
 - **Environment:** Gymnasium (`ReachHoldArmEnv` in `src/arm_env.py`)
 - **Algorithm:** PPO (`stable_baselines3`), MLP policy 256x256, observation/reward normalization
 
+## Demo
+
+The arm learning to reach and hold, over 2 million training steps.
+Each clip is one episode run with the policy as it stood at that moment,
+with the training step count and current distance to the target on the frame.
+
+https://github.com/user-attachments/assets/ad9dbcc0-07e4-466c-999b-68a46afa65c2
+
 ## Project layout
 
 ```
-robot_arm_rl/
+robot-arm-rl/
 ├── README.md
 ├── requirements.txt
-├── CORE_CODE.md       # short extract of the key code, for sharing by email
+├── CORE_CODE.md         # short extract of the key code
+├── assets/
+│   └── learning.mp4     # the training time-lapse
+├── pretrained/          # a trained policy, ready to run
+│   ├── final_model.zip
+│   └── vecnormalize.pkl
 └── src/
     ├── arm_env.py        # environment: observation/action spaces, reward function
     ├── train.py          # PPO training (parallel sims, live window, video)
@@ -32,11 +45,24 @@ Training writes to `runs/ppo_arm/` (created automatically):
 Python 3.10 or 3.11 is recommended (PyBullet ships prebuilt wheels for these; very new Python versions sometimes have to compile PyBullet from source).
 
 ```bash
-cd robot_arm_rl
+git clone git@github.com:Y-TH/Robot-Arm-RL.git
+cd Robot-Arm-RL
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+## Try it without training
+
+A trained policy is included, so you can watch the arm straight away:
+
+```bash
+cd src
+python evaluate.py --model ../pretrained/final_model.zip \
+                   --stats ../pretrained/vecnormalize.pkl --render
+```
+
+Drop `--render` for headless metrics instead of the GUI window.
 
 ## Run
 
@@ -128,16 +154,15 @@ Tuning these numbers (`success_radius`, `hold_steps`, penalty weights, `max_delt
 
 ## Expected results
 
-Training time depends on your CPU. As a rough guide, the environment runs about 1,000 steps per second per core in my test, so the 2M default takes on the order of tens of minutes on a multi-core laptop.
+Training time depends on your CPU. As a rough guide, the environment runs about 1,000 steps per second per core, so the 2M default takes on the order of tens of minutes on a multi-core laptop.
 
 In a short test run of 300k steps, the average final distance to the target dropped from about 87 cm (random policy) to about 18 cm, but the agent did not yet hold a target. Reaching a reliable success rate needs substantially more training. If `evaluate.py` shows low success after the default run, try `--timesteps 3000000`, or adjust `success_radius` (bigger = easier) for a first milestone.
 
-## Sharing your code
+## Design notes
 
 `CORE_CODE.md` is a short, self-contained extract of the interesting parts: the
 observation and action spaces, the reward function, and the PPO setup, each with a
-paragraph explaining the design choice. It is a single small file, so it attaches
-to an email without a zip and reads in a few minutes.
+paragraph explaining the design choice.
 
 ## Troubleshooting
 

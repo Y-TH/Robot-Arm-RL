@@ -13,7 +13,11 @@ The arm learning to reach and hold, over 2 million training steps.
 Each clip is one episode run with the policy as it stood at that moment,
 with the training step count and current distance to the target on the frame.
 
-https://github.com/user-attachments/assets/ad9dbcc0-07e4-466c-999b-68a46afa65c2
+
+
+https://github.com/user-attachments/assets/de3cb4ec-6135-4a4f-a87e-73d0bf258f87
+
+
 
 ## Project layout
 

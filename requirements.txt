@@ -1,0 +1,9 @@
+gymnasium>=0.29
+stable-baselines3>=2.3.0
+pybullet>=3.2.5
+numpy
+# torch is installed automatically by stable-baselines3 (the CPU build is enough)
+tensorboard   # optional: only needed for the --tensorboard flag
+imageio>=2.34
+imageio-ffmpeg>=0.4.9
+opencv-python>=4.8
